@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEPSE Trading System — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f2e;
+            --bg-card-hover: #1f2538;
+            --border: #2a3042;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --text-dim: #6b7280;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --green: #10b981;
+            --green-glow: rgba(16, 185, 129, 0.15);
+            --red: #ef4444;
+            --red-glow: rgba(239, 68, 68, 0.15);
+            --yellow: #f59e0b;
+            --yellow-glow: rgba(245, 158, 11, 0.15);
+            --cyan: #06b6d4;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── Background ────────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ─── Header ────────────────────────────────────── */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 14, 23, 0.85);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .mode-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: var(--yellow-glow);
+            color: var(--yellow);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mode-badge.live { background: var(--red-glow); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+            animation: pulse 2s infinite;
+        }
+        .status-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .status-dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ─── Main Layout ───────────────────────────────── */
+        .main {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 32px;
+        }
+
+        /* ─── Tabs ──────────────────────────────────────── */
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .tab:hover { color: var(--text-primary); background: rgba(255,255,255,0.03); }
+        .tab.active {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        /* ─── Cards ─────────────────────────────────────── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: rgba(99, 102, 241, 0.3); }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .profit { color: var(--green); }
+        .loss { color: var(--red); }
+
+        /* ─── Grid Layouts ──────────────────────────────── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+        @media (max-width: 900px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .main { padding: 16px; }
+        }
+
+        /* ─── Buttons ───────────────────────────────────── */
+        .btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, 0.3);
+        }
+        .btn-primary:hover {
+            background: #818cf8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-green:hover { background: #34d399; transform: translateY(-1px); }
+
+        .btn-red { background: var(--red); color: #fff; }
+        .btn-red:hover { background: #f87171; transform: translateY(-1px); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+        /* ─── Tables ────────────────────────────────────── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(42, 48, 66, 0.5);
+            color: var(--text-secondary);
+        }
+        tr:hover td { background: rgba(99, 102, 241, 0.03); }
+
+        /* ─── Badges ────────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-green { background: var(--green-glow); color: var(--green); }
+        .badge-red { background: var(--red-glow); color: var(--red); }
+        .badge-yellow { background: var(--yellow-glow); color: var(--yellow); }
+        .badge-blue { background: var(--accent-glow); color: var(--accent); }
+        .badge-dim { background: rgba(107,114,128,0.15); color: var(--text-dim); }
+
+        /* ─── Inputs ────────────────────────────────────── */
+        select, input {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        select:focus, input:focus { border-color: var(--accent); }
+
+        /* ─── Event Log ─────────────────────────────────── */
+        .event-log {
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .event-log::-webkit-scrollbar { width: 6px; }
+        .event-log::-webkit-scrollbar-track { background: transparent; }
+        .event-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .event-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(42, 48, 66, 0.3);
+            display: flex;
+            gap: 12px;
+        }
+
+        .event-time { color: var(--text-dim); min-width: 70px; }
+        .event-type { font-weight: 600; min-width: 100px; }
+        .event-type.circuit_breaker { color: var(--red); }
+        .event-type.strategy { color: var(--cyan); }
+        .event-type.execution { color: var(--green); }
+        .event-type.risk { color: var(--yellow); }
+
+        /* ─── Symbol Selector ───────────────────────────── */
+        .symbol-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .symbol-chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .symbol-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+        .symbol-chip.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* ─── Strategy Result Cards ─────────────────────── */
+        .strategy-result {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        .strategy-name {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .strategy-action {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 8px 0;
+        }
+        .strategy-action.enter { color: var(--green); }
+        .strategy-action.exit { color: var(--red); }
+        .strategy-action.hold { color: var(--text-dim); }
+
+        .strategy-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* ─── Risk Meter ────────────────────────────────── */
+        .risk-meter {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .risk-meter-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease, background 0.5s ease;
+        }
+
+        /* ─── Panel ─────────────────────────────────────── */
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* ─── Infra Status Cards ────────────────────────── */
+        .infra-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .infra-card {
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            text-align: center;
+        }
+
+        .infra-icon { font-size: 24px; margin-bottom: 6px; }
+        .infra-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+        }
+        .infra-status {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .fade-in { animation: fadeInUp 0.3s ease; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── Circuit Breaker Visual ────────────────────── */
+        .cb-levels {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .cb-level {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+        .cb-level.triggered {
+            border-color: var(--red);
+            background: var(--red-glow);
+            animation: flashRed 1s infinite;
+        }
+        @keyframes flashRed {
+            0%, 100% { box-shadow: 0 0 0 rgba(239,68,68,0); }
+            50% { box-shadow: 0 0 20px rgba(239,68,68,0.3); }
+        }
+        .cb-pct { font-size: 24px; font-weight: 800; }
+        .cb-name { font-size: 11px; color: var(--text-dim); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+    <!-- ═══ Header ═══ -->
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">NEPSE HFT</div>
+            <div class="mode-badge" id="modeBadge">DRY RUN</div>
+        </div>
+        <div class="header-right">
+            <span><span class="status-dot" id="systemDot"></span> <span id="systemStatus">Loading...</span></span>
+            <span style="color: var(--text-dim);" id="clock"></span>
+        </div>
+    </div>
+
+    <!-- ═══ Main ═══ -->
+    <div class="main">
+        <!-- Tabs -->
+        <div class="tab-bar">
+            <div class="tab active" onclick="switchTab('overview')">📊 Overview</div>
+            <div class="tab" onclick="switchTab('strategies')">⚡ Strategies</div>
+            <div class="tab" onclick="switchTab('execution')">📋 Orders</div>
+            <div class="tab" onclick="switchTab('risk')">🛡 Risk</div>
+            <div class="tab" onclick="switchTab('circuit')">🚨 Circuit Breaker</div>
+        </div>
+
+        <!-- ═══ Overview Panel ═══ -->
+        <div class="panel active" id="panel-overview">
+            <!-- Stats Row -->
+            <div class="stat-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-label">Portfolio Value</div>
+                    <div class="stat-value" id="portfolioValue">Rs. 10,00,000</div>
+                    <div class="stat-sub">Initial capital</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value profit" id="totalPnl">Rs. 0.00</div>
+                    <div class="stat-label">Total PnL</div>
+                    <div class="stat-sub" id="pnlBreakdown">Realized: 0 | Unrealized: 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="positionCount">0</div>
+                    <div class="stat-label">Open Positions</div>
+                    <div class="stat-sub" id="orderCount">0 total orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="drawdown">0.0%</div>
+                    <div class="stat-label">Max Drawdown</div>
+                    <div class="risk-meter"><div class="risk-meter-fill" id="ddMeter" style="width:0; background: var(--green)"></div></div>
+                </div>
+            </div>
+
+            <!-- Infrastructure -->
+            <div class="card" style="margin-bottom: 24px">
+                <div class="card-title">Infrastructure Status</div>
+                <div class="infra-grid" id="infraGrid"></div>
+            </div>
+
+            <!-- Event Log -->
+            <div class="card">
+                <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    Activity Log
+                    <button class="btn btn-outline btn-sm" onclick="clearEvents()">Clear</button>
+                </div>
+                <div class="event-log" id="eventLog">
+                    <div style="color: var(--text-dim); padding: 20px; text-align:center;">
+                        No events yet. Evaluate a strategy or execute a trade to see activity.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ Strategies Panel ═══ -->
+        <div class="panel" id="panel-strategies">
+            <div class="card" style="margin-bottom: 16px;">
+                <div class="card-title">Select Symbol</div>
+                <div id="symbolSections"></div>
+            </div>
+
+            <div id="strategyResults" style="display:none;">
+                <div class="card" style="margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div class="card-title">Market Data <span style="color:var(--accent);font-size:10px;">(SYNTHETIC/DEMO)</span></div>
+                            <div id="marketDataSummary" style="font-size: 14px; color: var(--text-secondary);"></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="evaluateSelected()" id="evalBtn">Re-evaluate</button>
+                    </div>
+                </div>
+
+                <div class="grid-2" id="strategyCards"></div>
+            </div>
+        </div>
+
+        <!-- ═══ Execution Panel ═══ -->
+        <div class="panel" id="panel-execution">
+            <div class="card" style="margin-bottom: 16px;">
+                <div class="card-title">Quick Trade (Dry Run)</div>
+                <div style="display: flex; gap: 12px; align-items: end; flex-wrap: wrap;">
+                    <div>
+                        <label class="stat-label" style="margin-bottom: 6px; display:block;">Symbol</label>
+                        <select id="tradeSymbol">
+                            <option>NABIL</option><option>NICA</option><option>SBL</option>
+                            <option>NHPC</option><option>BPCL</option><option>NLIC</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="stat-label" style="margin-bottom: 6px; display:block;">Price (Rs.)</label>
+                        <input type="number" id="tradePrice" value="1000" min="1" style="width: 120px;">
+                    </div>
+                    <div>
+                        <label class="stat-label" style="margin-bottom: 6px; display:block;">Size (%)</label>
+                        <input type="number" id="tradePct" value="5" min="1" max="100" style="width: 80px;">
+                    </div>
+                    <button class="btn btn-green" onclick="executeTrade('ENTER_LONG')">📈 Buy</button>
+                    <button class="btn btn-red" onclick="executeTrade('EXIT')">📉 Sell</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Order Book</div>
+                <table id="orderTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Symbol</th><th>Side</th><th>Qty</th>
+                            <th>Price</th><th>State</th><th>Strategy</th><th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orderBody">
+                        <tr><td colspan="8" style="text-align:center; color:var(--text-dim); padding:30px;">No orders yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ═══ Risk Panel ═══ -->
+        <div class="panel" id="panel-risk">
+            <div class="stat-grid" id="riskStats"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">Positions</div>
+                    <table>
+                        <thead>
+                            <tr><th>Symbol</th><th>Qty</th><th>Avg Price</th><th>Current</th><th>PnL</th></tr>
+                        </thead>
+                        <tbody id="positionBody">
+                            <tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:20px;">No positions</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Risk Assessment</div>
+                    <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                        <select id="riskSymbol"><option>NABIL</option><option>NICA</option><option>SBL</option><option>NHPC</option></select>
+                        <input type="number" id="riskPrice" value="1000" style="width: 100px;" placeholder="Price">
+                        <input type="number" id="riskQty" value="100" style="width: 80px;" placeholder="Qty">
+                        <button class="btn btn-primary btn-sm" onclick="assessRisk()">Assess</button>
+                    </div>
+                    <div id="riskResult"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ Circuit Breaker Panel ═══ -->
+        <div class="panel" id="panel-circuit">
+            <div class="card" style="margin-bottom: 16px;">
+                <div class="card-title">NEPSE Circuit Breaker Levels</div>
+                <div class="cb-levels">
+                    <div class="cb-level" id="cbL1">
+                        <div class="cb-pct">±4%</div>
+                        <div class="cb-name">Level 1</div>
+                        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">15 min halt</div>
+                    </div>
+                    <div class="cb-level" id="cbL2">
+                        <div class="cb-pct">±5%</div>
+                        <div class="cb-name">Level 2</div>
+                        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">15 min halt</div>
+                    </div>
+                    <div class="cb-level" id="cbL3">
+                        <div class="cb-pct">±6%</div>
+                        <div class="cb-name">Level 3</div>
+                        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Day suspended</div>
+                    </div>
+                    <div class="cb-level" id="cbScrip">
+                        <div class="cb-pct">±10%</div>
+                        <div class="cb-name">Scrip Limit</div>
+                        <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Per stock</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-title">Simulate Index Movement</div>
+                    <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+                        <div>
+                            <label class="stat-label" style="margin-bottom: 6px; display:block;">Previous Close</label>
+                            <input type="number" id="cbPrev" value="2000" style="width: 120px;">
+                        </div>
+                        <div>
+                            <label class="stat-label" style="margin-bottom: 6px; display:block;">Current Index</label>
+                            <input type="number" id="cbCurr" value="2080" style="width: 120px;">
+                        </div>
+                        <div style="display:flex; align-items:end;">
+                            <button class="btn btn-primary" onclick="checkCB()">Check</button>
+                        </div>
+                    </div>
+                    <div id="cbResult"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Status</div>
+                    <div id="cbStatus" style="font-size: 14px; color: var(--text-secondary);">
+                        <div style="text-align: center; padding: 30px;">
+                            <div style="font-size: 48px; margin-bottom: 12px;">✅</div>
+                            <div style="font-weight: 600; color: var(--green);">Market Normal</div>
+                            <div style="font-size: 12px; margin-top: 8px;">All circuit breakers inactive</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline btn-sm" style="margin-top: 12px; width: 100%;" onclick="resetCB()">Reset All Circuit Breakers</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════
+        // State
+        // ═══════════════════════════════════════════════════
+        let selectedSymbol = null;
+        let allSymbols = {};
+
+        // ═══════════════════════════════════════════════════
+        // Tab Switching
+        // ═══════════════════════════════════════════════════
+        function switchTab(name) {
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                const panels = ['overview', 'strategies', 'execution', 'risk', 'circuit'];
+                t.classList.toggle('active', panels[i] === name);
+            });
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('panel-' + name).classList.add('active');
+
+            if (name === 'overview') refreshOverview();
+            if (name === 'execution') loadOrders();
+            if (name === 'risk') loadRisk();
+        }
+
+        // ═══════════════════════════════════════════════════
+        // API Helpers
+        // ═══════════════════════════════════════════════════
+        async function api(path, opts = {}) {
+            try {
+                const url = opts.params
+                    ? path + '?' + new URLSearchParams(opts.params)
+                    : path;
+                const res = await fetch(url, {
+                    method: opts.method || 'GET',
+                    headers: opts.body ? {'Content-Type': 'application/json'} : {},
+                    body: opts.body ? JSON.stringify(opts.body) : undefined,
+                });
+                return await res.json();
+            } catch (e) {
+                console.error('API error:', e);
+                return null;
+            }
+        }
+
+        function formatNPR(n) {
+            if (n === undefined || n === null) return 'Rs. 0';
+            const abs = Math.abs(n);
+            return (n < 0 ? '-' : '') + 'Rs. ' + abs.toLocaleString('en-IN', {maximumFractionDigits: 2});
+        }
+
+        // ═══════════════════════════════════════════════════
+        // Overview
+        // ═══════════════════════════════════════════════════
+        async function refreshOverview() {
+            const [status, risk, events] = await Promise.all([
+                api('/api/status'),
+                api('/api/risk'),
+                api('/api/events'),
+            ]);
+
+            if (status) {
+                const dot = document.getElementById('systemDot');
+                const statusText = document.getElementById('systemStatus');
+                dot.className = 'status-dot ok';
+                statusText.textContent = 'System Online';
+
+                document.getElementById('modeBadge').textContent = status.mode;
+                document.getElementById('modeBadge').className = 'mode-badge' + (status.mode === 'LIVE' ? ' live' : '');
+                document.getElementById('orderCount').textContent = `${status.total_orders} total orders`;
+
+                // Infrastructure
+                const infraHtml = Object.entries(status.infrastructure).map(([name, info]) => {
+                    const icons = {redis: '🔴', timescale: '🐘', naasax: '🏦'};
+                    const displayName = {redis: 'Redis', timescale: 'TimescaleDB', naasax: 'NaasaX'};
+                    return `<div class="infra-card">
+                        <div class="infra-icon">${icons[name] || '⚙️'}</div>
+                        <div class="infra-label">${displayName[name] || name}</div>
+                        <div class="infra-status" style="color: ${info.ok ? 'var(--green)' : 'var(--yellow)'}">
+                            ${info.ok ? '● Connected' : '○ ' + info.status}
+                        </div>
+                    </div>`;
+                }).join('');
+                document.getElementById('infraGrid').innerHTML = infraHtml;
+            }
+
+            if (risk) {
+                const m = risk.metrics;
+                document.getElementById('portfolioValue').textContent = formatNPR(m.portfolio_value);
+                const totalPnl = m.total_pnl || 0;
+                const pnlEl = document.getElementById('totalPnl');
+                pnlEl.textContent = formatNPR(totalPnl);
+                pnlEl.className = 'stat-value ' + (totalPnl >= 0 ? 'profit' : 'loss');
+                document.getElementById('pnlBreakdown').textContent =
+                    `Realized: ${formatNPR(m.total_realized_pnl)} | Unrealized: ${formatNPR(m.total_unrealized_pnl)}`;
+                document.getElementById('positionCount').textContent = Math.round(m.num_positions || 0);
+
+                const dd = m.max_drawdown_pct || 0;
+                document.getElementById('drawdown').textContent = dd.toFixed(1) + '%';
+                const ddMeter = document.getElementById('ddMeter');
+                ddMeter.style.width = Math.min(dd / 10 * 100, 100) + '%';
+                ddMeter.style.background = dd < 3 ? 'var(--green)' : dd < 7 ? 'var(--yellow)' : 'var(--red)';
+            }
+
+            if (events && events.events) {
+                renderEvents(events.events);
+            }
+        }
+
+        function renderEvents(events) {
+            const container = document.getElementById('eventLog');
+            if (!events.length) {
+                container.innerHTML = '<div style="color:var(--text-dim);padding:20px;text-align:center;">No events yet</div>';
+                return;
+            }
+            container.innerHTML = events.reverse().map(e => `
+                <div class="event-entry fade-in">
+                    <span class="event-time">${e.time}</span>
+                    <span class="event-type ${e.type}">${e.type}</span>
+                    <span>${e.message}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearEvents() {
+            document.getElementById('eventLog').innerHTML =
+                '<div style="color:var(--text-dim);padding:20px;text-align:center;">Cleared</div>';
+        }
+
+        // ═══════════════════════════════════════════════════
+        // Strategies
+        // ═══════════════════════════════════════════════════
+        async function loadSymbols() {
+            const data = await api('/api/symbols');
+            if (!data) return;
+            allSymbols = data.sectors;
+
+            const container = document.getElementById('symbolSections');
+            container.innerHTML = Object.entries(allSymbols).map(([sector, symbols]) => `
+                <div style="margin-bottom: 12px;">
+                    <div style="font-size:11px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">${sector}</div>
+                    <div class="symbol-grid">
+                        ${symbols.map(s => `
+                            <div class="symbol-chip ${s === selectedSymbol ? 'active' : ''}"
+                                 onclick="selectSymbol('${s}')">${s}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function selectSymbol(sym) {
+            selectedSymbol = sym;
+            document.querySelectorAll('.symbol-chip').forEach(c =>
+                c.classList.toggle('active', c.textContent === sym)
+            );
+            await evaluateSelected();
+        }
+
+        async function evaluateSelected() {
+            if (!selectedSymbol) return;
+            const btn = document.getElementById('evalBtn');
+            btn.textContent = 'Evaluating...';
+            btn.disabled = true;
+
+            const data = await api(`/api/strategies/evaluate/${selectedSymbol}`);
+            btn.textContent = 'Re-evaluate';
+            btn.disabled = false;
+
+            if (!data) return;
+
+            document.getElementById('strategyResults').style.display = 'block';
+
+            // Market data
+            if (data.market_data) {
+                const md = data.market_data;
+                document.getElementById('marketDataSummary').innerHTML = `
+                    <strong>${selectedSymbol}</strong> — Close: Rs.${md.close.toLocaleString()}
+                    | High: Rs.${md.high.toLocaleString()} | Low: Rs.${md.low.toLocaleString()}
+                    | Vol: ${md.volume.toLocaleString()} | ${md.data_points} bars
+                `;
+            }
+
+            // Strategy cards
+            const strategies = ['trend_burst', 'value_swing'];
+            const names = {'trend_burst': '⚡ TrendBurst', 'value_swing': '🔄 ValueSwing'};
+            const cards = strategies.map(s => {
+                const r = data[s];
+                if (!r) return '';
+                const actionClass = r.action.includes('ENTER') ? 'enter' : r.action === 'EXIT' ? 'exit' : 'hold';
+                const actionLabel = {
+                    'ENTER_LONG': '📈 ENTER LONG',
+                    'EXIT': '📉 EXIT',
+                    'NO_SIGNAL': '— NO SIGNAL',
+                    'HOLD': '— HOLD',
+                    'ERROR': '❌ ERROR',
+                }[r.action] || r.action;
+
+                return `<div class="strategy-result fade-in">
+                    <div class="strategy-name">${names[s]}</div>
+                    <div class="strategy-action ${actionClass}">${actionLabel}</div>
+                    ${r.confidence ? `<div class="strategy-detail">Confidence: <strong>${(r.confidence * 100).toFixed(0)}%</strong></div>` : ''}
+                    ${r.price ? `<div class="strategy-detail">Price: Rs.${r.price.toFixed(2)}</div>` : ''}
+                    ${r.stop_loss ? `<div class="strategy-detail">Stop Loss: Rs.${r.stop_loss.toFixed(2)}</div>` : ''}
+                    ${r.take_profit ? `<div class="strategy-detail">Take Profit: Rs.${r.take_profit.toFixed(2)}</div>` : ''}
+                    ${r.reason ? `<div class="strategy-detail" style="margin-top:8px; font-style:italic; color:var(--text-dim);">${r.reason}</div>` : ''}
+
+                    ${r.action.includes('ENTER') ? `
+                        <button class="btn btn-green btn-sm" style="margin-top: 12px;" onclick="executeFromStrategy('${selectedSymbol}', '${r.action}', ${r.price || 1000}, '${s}')">
+                            Execute (Dry Run)
+                        </button>
+                    ` : ''}
+                </div>`;
+            }).join('');
+
+            document.getElementById('strategyCards').innerHTML = cards;
+        }
+
+        async function executeFromStrategy(symbol, action, price, strategy) {
+            await api('/api/execute', {
+                method: 'POST',
+                params: { symbol, action, price, strategy, quantity_pct: 0.05 },
+            });
+            refreshOverview();
+            loadOrders();
+        }
+
+        // ═══════════════════════════════════════════════════
+        // Execution
+        // ═══════════════════════════════════════════════════
+        async function executeTrade(action) {
+            const symbol = document.getElementById('tradeSymbol').value;
+            const price = parseFloat(document.getElementById('tradePrice').value);
+            const pct = parseFloat(document.getElementById('tradePct').value) / 100;
+
+            await api('/api/execute', {
+                method: 'POST',
+                params: { symbol, action, price, quantity_pct: pct, strategy: 'manual' },
+            });
+
+            loadOrders();
+            refreshOverview();
+        }
+
+        async function loadOrders() {
+            const data = await api('/api/orders');
+            if (!data || !data.orders.length) {
+                document.getElementById('orderBody').innerHTML =
+                    '<tr><td colspan="8" style="text-align:center;color:var(--text-dim);padding:30px;">No orders yet</td></tr>';
+                return;
+            }
+
+            document.getElementById('orderBody').innerHTML = data.orders.reverse().map(o => {
+                const sideBadge = o.side === 'BUY'
+                    ? '<span class="badge badge-green">BUY</span>'
+                    : '<span class="badge badge-red">SELL</span>';
+                const stateBadge = {
+                    'FILLED': '<span class="badge badge-green">FILLED</span>',
+                    'PENDING': '<span class="badge badge-yellow">PENDING</span>',
+                    'SUBMITTED': '<span class="badge badge-blue">SUBMITTED</span>',
+                    'REJECTED': '<span class="badge badge-red">REJECTED</span>',
+                    'CANCELLED': '<span class="badge badge-dim">CANCELLED</span>',
+                }[o.state] || `<span class="badge badge-dim">${o.state}</span>`;
+
+                return `<tr>
+                    <td style="font-family: monospace; font-size: 12px;">${o.id}</td>
+                    <td style="font-weight: 600; color: var(--text-primary);">${o.symbol}</td>
+                    <td>${sideBadge}</td>
+                    <td>${o.filled_quantity || o.quantity}</td>
+                    <td>Rs. ${(o.filled_price || o.price).toFixed(2)}</td>
+                    <td>${stateBadge}</td>
+                    <td style="font-size: 12px;">${o.strategy}</td>
+                    <td style="font-size: 11px; color:var(--text-dim);">${new Date(o.created_at).toLocaleTimeString()}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ═══════════════════════════════════════════════════
+        // Risk
+        // ═══════════════════════════════════════════════════
+        async function loadRisk() {
+            const data = await api('/api/risk');
+            if (!data) return;
+
+            const m = data.metrics;
+            const riskCards = [
+                { label: 'Portfolio Value', value: formatNPR(m.portfolio_value), color: '' },
+                { label: 'Gross Exposure', value: formatNPR(m.gross_exposure), color: '' },
+                { label: 'Net Exposure', value: formatNPR(m.net_exposure), color: '' },
+                { label: 'Realized PnL', value: formatNPR(m.total_realized_pnl), color: m.total_realized_pnl >= 0 ? 'profit' : 'loss' },
+                { label: 'Unrealized PnL', value: formatNPR(m.total_unrealized_pnl), color: m.total_unrealized_pnl >= 0 ? 'profit' : 'loss' },
+                { label: 'Max Drawdown', value: (m.max_drawdown_pct || 0).toFixed(2) + '%', color: m.max_drawdown_pct > 5 ? 'loss' : '' },
+            ];
+
+            document.getElementById('riskStats').innerHTML = riskCards.map(c => `
+                <div class="stat-card">
+                    <div class="stat-label">${c.label}</div>
+                    <div class="stat-value ${c.color}" style="font-size: 22px;">${c.value}</div>
+                </div>
+            `).join('');
+
+            if (data.positions.length) {
+                document.getElementById('positionBody').innerHTML = data.positions.map(p => `
+                    <tr>
+                        <td style="font-weight:600;">${p.symbol}</td>
+                        <td>${p.quantity}</td>
+                        <td>Rs. ${p.avg_price.toFixed(2)}</td>
+                        <td>Rs. ${p.current_price.toFixed(2)}</td>
+                        <td class="${p.unrealized_pnl >= 0 ? 'profit' : 'loss'}">${formatNPR(p.unrealized_pnl)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function assessRisk() {
+            const data = await api('/api/soft-risk/assess', {
+                method: 'POST',
+                params: {
+                    symbol: document.getElementById('riskSymbol').value,
+                    price: document.getElementById('riskPrice').value,
+                    quantity: document.getElementById('riskQty').value,
+                    current_ltp: document.getElementById('riskPrice').value,
+                },
+            });
+
+            if (!data) return;
+
+            const levelColors = { GREEN: 'var(--green)', YELLOW: 'var(--yellow)', RED: 'var(--red)' };
+            const levelEmoji = { GREEN: '🟢', YELLOW: '🟡', RED: '🔴' };
+
+            document.getElementById('riskResult').innerHTML = `
+                <div class="fade-in" style="padding: 16px; border-radius: 10px; border: 2px solid ${levelColors[data.risk_level]}; background: rgba(0,0,0,0.2);">
+                    <div style="font-size: 24px; font-weight: 800; color: ${levelColors[data.risk_level]};">
+                        ${levelEmoji[data.risk_level]} ${data.risk_level}
+                    </div>
+                    <div style="margin-top: 12px; font-size: 13px; color: var(--text-secondary); line-height: 1.8;">
+                        <div>Slippage: <strong>${data.slippage_pct}%</strong></div>
+                        <div>Adjusted Qty: <strong>${data.adjusted_quantity}</strong></div>
+                        <div>Order Type: <strong>${data.use_limit_order ? 'LIMIT' : 'MARKET'}</strong></div>
+                        <div>Max Loss: <strong>${formatNPR(data.max_loss)}</strong></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ═══════════════════════════════════════════════════
+        // Circuit Breaker
+        // ═══════════════════════════════════════════════════
+        async function checkCB() {
+            const current = parseFloat(document.getElementById('cbCurr').value);
+            const previous = parseFloat(document.getElementById('cbPrev').value);
+
+            const data = await api('/api/circuit-breaker/check', {
+                method: 'POST',
+                params: { current, previous },
+            });
+
+            if (!data) return;
+
+            // Update visual levels
+            ['cbL1', 'cbL2', 'cbL3'].forEach(id => document.getElementById(id).classList.remove('triggered'));
+
+            if (data.halted) {
+                const lvl = data.level;
+                if (lvl === 'LEVEL_1') document.getElementById('cbL1').classList.add('triggered');
+                if (lvl === 'LEVEL_2') { document.getElementById('cbL1').classList.add('triggered'); document.getElementById('cbL2').classList.add('triggered'); }
+                if (lvl === 'LEVEL_3') { ['cbL1','cbL2','cbL3'].forEach(id => document.getElementById(id).classList.add('triggered')); }
+            }
+
+            const resultDiv = document.getElementById('cbResult');
+            const chg = data.change_pct.toFixed(2);
+            if (data.halted) {
+                resultDiv.innerHTML = `
+                    <div class="fade-in" style="padding: 16px; border-radius: 10px; background: var(--red-glow); border: 1px solid rgba(239,68,68,0.3);">
+                        <div style="font-size: 20px; font-weight: 800; color: var(--red);">🚨 HALT TRIGGERED</div>
+                        <div style="margin-top: 8px; color: var(--text-secondary);">
+                            Level: <strong>${data.level}</strong> | Change: <strong>${chg}%</strong>
+                            ${data.suspended_for_day ? '<br><span style="color:var(--red);font-weight:700;">TRADING SUSPENDED FOR THE DAY</span>' : ''}
+                        </div>
+                    </div>
+                `;
+                document.getElementById('cbStatus').innerHTML = `
+                    <div style="text-align:center;padding:30px;">
+                        <div style="font-size:48px;margin-bottom:12px;">🚨</div>
+                        <div style="font-weight:600;color:var(--red);">Market Halted — ${data.level}</div>
+                        <div style="font-size:12px;margin-top:8px;">Index moved ${chg}% from previous close</div>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="fade-in" style="padding: 16px; border-radius: 10px; background: var(--green-glow); border: 1px solid rgba(16,185,129,0.3);">
+                        <div style="font-size: 20px; font-weight: 800; color: var(--green);">✅ No Halt</div>
+                        <div style="margin-top: 8px; color: var(--text-secondary);">Change: <strong>${chg}%</strong> — within normal range</div>
+                    </div>
+                `;
+            }
+
+            refreshOverview();
+        }
+
+        async function resetCB() {
+            await api('/api/circuit-breaker/reset', { method: 'POST' });
+            ['cbL1', 'cbL2', 'cbL3', 'cbScrip'].forEach(id => document.getElementById(id).classList.remove('triggered'));
+            document.getElementById('cbResult').innerHTML = '';
+            document.getElementById('cbStatus').innerHTML = `
+                <div style="text-align:center;padding:30px;">
+                    <div style="font-size:48px;margin-bottom:12px;">✅</div>
+                    <div style="font-weight:600;color:var(--green);">Market Normal</div>
+                    <div style="font-size:12px;margin-top:8px;">All circuit breakers reset</div>
+                </div>
+            `;
+            refreshOverview();
+        }
+
+        // ═══════════════════════════════════════════════════
+        // Clock & Init
+        // ═══════════════════════════════════════════════════
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+            });
+        }
+
+        // ─── Bootstrap ─────────────────────────────────────
+        (async function init() {
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            await loadSymbols();
+            await refreshOverview();
+
+            // Auto-refresh every 5 seconds
+            setInterval(refreshOverview, 5000);
+        })();
+    </script>
+</body>
+</html>

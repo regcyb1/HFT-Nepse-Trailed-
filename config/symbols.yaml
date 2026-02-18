@@ -1,0 +1,69 @@
+# ═══════════════════════════════════════════════════════════
+# Tracked NEPSE Symbols
+# Organized by sector for strategy routing
+# ═══════════════════════════════════════════════════════════
+
+banking:
+  - NABIL
+  - NICA
+  - GBIME
+  - SBL
+  - KBL
+  - EBL
+  - SANIMA
+  - MEGA
+  - PRVU
+  - ADBL
+
+hydropower:
+  - NHPC
+  - CHCL
+  - BPCL
+  - HDHPC
+  - SHPC
+  - API
+  - AKJCL
+  - KPCL
+  - MHNL
+
+insurance_life:
+  - NLIC
+  - ALICL
+  - NLICL
+  - SJLIC
+  - SLICL
+
+insurance_non_life:
+  - SICL
+  - PRIN
+  - NIL
+  - HGI
+  - PIC
+
+microfinance:
+  - CBBL
+  - DDBL
+  - SWBBL
+  - SMFDB
+  - MLBBL
+
+development_bank:
+  - MNBBL
+  - SADBL
+  - EDBL
+  - JBBL
+  - LBBL
+
+hotels_tourism:
+  - TRH
+  - SHL
+  - OHL
+
+indices:
+  - NEPSE
+  - SENSITIVE
+  - FLOAT
+  - BANKING
+  - HYDROPOWER
+  - INSURANCE
+  - MICROFINANCE

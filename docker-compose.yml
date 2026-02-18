@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  # ─── Ultra-fast tick cache (1-second OHLC stream) ─────────────
+  redis:
+    image: redis:7-alpine
+    container_name: nepse_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: >
+      redis-server
+        --appendonly yes
+        --maxmemory 512mb
+        --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ─── Historical OHLCV persistence with hypertables ────────────
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: nepse_timescaledb
+    environment:
+      POSTGRES_DB: nepse
+      POSTGRES_USER: nepse_bot
+      POSTGRES_PASSWORD: ${TSDB_PASSWORD:-nepse_dev_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/01_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nepse_bot -d nepse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ─── Distributed task queue for scrapers ──────────────────────
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: nepse_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: nepse
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-rabbit_dev_pass}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  timescale_data:
+  rabbitmq_data:
